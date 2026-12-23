@@ -1,5 +1,5 @@
 #!/bin/bash
 
-service mysql start
+mysqld --user=mysql --daemonize
 service cron start
 apache2ctl -D FOREGROUND

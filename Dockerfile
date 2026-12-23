@@ -1,4 +1,4 @@
-FROM ubuntu:22.04
+FROM ubuntu:26.04
 EXPOSE 80
 
 WORKDIR /app
@@ -22,12 +22,12 @@ COPY docker/apache.conf /etc/apache2/conf-available/z-app.conf
 RUN a2enmod rewrite remoteip && a2enconf z-app
 
 # Mysql
-RUN service mysql start && \
+RUN mysqld --user=mysql --daemonize && \
     mysql -e "CREATE DATABASE blog" && \
     mysql -e "CREATE USER 'blog'@'localhost' IDENTIFIED BY 'blog'" && \
     mysql -e "GRANT ALL PRIVILEGES ON blog.* TO 'blog'@'localhost'" && \
     mysql -e "FLUSH PRIVILEGES" && \
-    service mysql stop
+    mysqladmin shutdown
 
 # Application
 COPY ./ /app
@@ -35,10 +35,10 @@ COPY ./docker/.env.local /app
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
 RUN composer install --no-dev --optimize-autoloader
-RUN service mysql start &&  \
+RUN mysqld --user=mysql --daemonize &&  \
     php /app/bin/console doctrine:schema:update --force && \
     php /app/bin/console blog:init 15 && \
-    service mysql stop
+    mysqladmin shutdown
 
 RUN chown www-data:www-data /app/var -R
 RUN mkdir /app/public/uploads/avatars -p
