@@ -74,6 +74,10 @@ php bin/console doctrine:schema:update --force
 php bin/console blog:init 15
 ```
 
+`doctrine:schema:update --force` deletes every table in the database that does not belong to this application. If the
+database already exists, back it up and run `php bin/console doctrine:schema:update --dump-sql` first. It only shows the
+changes. Stop if it lists a `DROP TABLE` for a table you need.
+
 #### Start the dev server
 
 ```bash
