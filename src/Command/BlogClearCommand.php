@@ -26,7 +26,7 @@ class BlogClearCommand extends Command
         private CommentRepository $commentRepository,
         private PostRepository $postRepository,
         private UserRepository $userRepository,
-        string $name = null
+        ?string $name = null
     ) {
         parent::__construct($name);
     }

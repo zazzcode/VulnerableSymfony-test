@@ -43,7 +43,7 @@ The application will be available at [http://localhost:8000](http://localhost:80
 
 If you prefer to install the application manually (without building a Docker image), you can follow the instructions below.
 
-This guide is based on Ubuntu 22.04. For other distributions, you will need to adapt the commands.
+This guide is based on Ubuntu 26.04 with PHP 8.5, the oldest PHP version that the application accepts. For other distributions, you will need to adapt the commands.
 
 #### Install the dependencies
 
