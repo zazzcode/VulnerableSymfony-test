@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeException;
 use Symfony\Component\Routing\Attribute\Route;
 
 class PasswordResetController extends AbstractController
@@ -35,7 +36,12 @@ class PasswordResetController extends AbstractController
             }
 
             $token = bin2hex(random_bytes(16));
-            $mail->sendReset($email, $token);
+            try {
+                $mail->sendReset($email, $token);
+            } catch (MimeException) {
+                $this->addFlash('error', 'Email is not valid');
+                return $this->redirectToRoute('app_reset');
+            }
 
             $this->addFlash('success', 'Password reset link sent to your email');
         }
