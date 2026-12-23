@@ -51,13 +51,19 @@ class AdminControllerTest extends AppWebTestCase
         self::assertSame(2, (int) $this->db()->fetchOne('SELECT COUNT(*) FROM user'));
     }
 
-    public function testChangeRole(): void
+    public function testChangeRoleGivesAndTakesAccess(): void
     {
-        $this->loginAsAdmin();
-        $this->client->request('POST', '/user/role/'.$this->userId, ['role' => '1']);
+        foreach (['1' => 200, '0' => 403] as $role => $status) {
+            $this->loginAsAdmin();
+            $this->client->request('POST', '/user/role/'.$this->userId, ['role' => (string) $role]);
+            self::assertResponseRedirects('/admin');
+            $this->client->request('GET', '/logout');
 
-        self::assertResponseRedirects('/admin');
-        self::assertSame(1, (int) $this->db()->fetchOne('SELECT is_admin FROM user WHERE id = ?', [$this->userId]));
+            $this->loginAsUser();
+            $this->client->request('GET', '/admin');
+            self::assertResponseStatusCodeSame($status);
+            $this->client->request('GET', '/logout');
+        }
     }
 
     public function testDeleteOnlyUsersWithoutContent(): void

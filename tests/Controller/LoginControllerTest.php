@@ -13,7 +13,7 @@ class LoginControllerTest extends AppWebTestCase
         self::assertSelectorTextSame('h2', 'Hello reader');
 
         $this->client->request('GET', '/logout');
-        self::assertResponseRedirects();
+        self::assertResponseRedirects('http://localhost/');
         $this->client->request('GET', '/user');
         self::assertResponseRedirects('http://localhost/login');
     }
@@ -43,7 +43,7 @@ class LoginControllerTest extends AppWebTestCase
     {
         $this->client->request('POST', '/login');
 
-        self::assertResponseStatusCodeSame(500);
+        $this->assertServerError('UserRepository::getUserLogin(): Argument #1 ($email) must be of type string, null given');
     }
 
     public function testSignedOutVisitorIsSentToLogin(): void

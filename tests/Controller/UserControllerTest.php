@@ -7,6 +7,9 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class UserControllerTest extends AppWebTestCase
 {
+    /** @var string[] */
+    private array $pictures = [];
+
     public function testProfileShowsTheSignedInUser(): void
     {
         $this->loginAsUser();
@@ -110,9 +113,19 @@ class UserControllerTest extends AppWebTestCase
         $this->assertFlash('error', 'Avatar cannot be empty');
     }
 
+    protected function tearDown(): void
+    {
+        foreach ($this->pictures as $path) {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+        parent::tearDown();
+    }
+
     private function picture(): UploadedFile
     {
-        $path = tempnam(sys_get_temp_dir(), 'avatar');
+        $this->pictures[] = $path = tempnam(sys_get_temp_dir(), 'avatar');
         file_put_contents($path, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
 
         return new UploadedFile($path, 'me.png', 'image/png', null, true);

@@ -3,6 +3,7 @@
 namespace App\Tests\Controller;
 
 use App\Tests\AppWebTestCase;
+use Symfony\Component\Mailer\Event\SentMessageEvent;
 
 class PasswordResetControllerTest extends AppWebTestCase
 {
@@ -26,6 +27,24 @@ class PasswordResetControllerTest extends AppWebTestCase
         self::assertResponseRedirects('/login');
         self::assertNull($this->db()->fetchOne('SELECT reset FROM user WHERE id = ?', [$this->userId]));
         $this->login('reader@example.com', 'changed');
+    }
+
+    public function testTheWorkerDeliversTheQueuedMail(): void
+    {
+        $this->client->request('POST', '/reset', ['email' => ['reader@example.com']]);
+
+        $sent = [];
+        static::getContainer()->get('event_dispatcher')->addListener(SentMessageEvent::class, function (SentMessageEvent $event) use (&$sent): void {
+            foreach ($event->getMessage()->getEnvelope()->getRecipients() as $recipient) {
+                $sent[] = $recipient->getAddress();
+            }
+        });
+        $worker = $this->command('messenger:consume');
+        self::assertSame(0, $worker->execute(['receivers' => ['async'], '--limit' => 1, '--time-limit' => 20]));
+
+        self::assertSame(['reader@example.com'], $sent);
+        self::assertSame(0, (int) $this->db()->fetchOne('SELECT COUNT(*) FROM messenger_messages WHERE delivered_at IS NULL'));
+        self::assertSame(0, (int) $this->db()->fetchOne("SELECT COUNT(*) FROM messenger_messages WHERE queue_name = 'failed'"));
     }
 
     /** @dataProvider refusedRequests */

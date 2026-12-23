@@ -35,6 +35,19 @@ class LocalControllerTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    public function testPromoteWorksOnlyForLocalRequests(): void
+    {
+        $isAdmin = fn (): int => (int) $this->db()->fetchOne('SELECT is_admin FROM user WHERE id = ?', [$this->userId]);
+
+        $this->client->request('GET', '/local/promote/'.$this->userId, [], [], ['REMOTE_ADDR' => '192.0.2.10']);
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(0, $isAdmin());
+
+        $this->client->request('GET', '/local/promote/'.$this->userId);
+        self::assertSame('User promoted', $this->client->getResponse()->getContent());
+        self::assertSame(1, $isAdmin());
+    }
+
     public static function paths(): array
     {
         return [['/local/'], ['/local/users'], ['/local/posts']];

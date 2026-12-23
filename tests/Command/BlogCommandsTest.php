@@ -3,8 +3,6 @@
 namespace App\Tests\Command;
 
 use App\Tests\AppWebTestCase;
-use Symfony\Bundle\FrameworkBundle\Console\Application;
-use Symfony\Component\Console\Tester\CommandTester;
 
 class BlogCommandsTest extends AppWebTestCase
 {
@@ -45,10 +43,5 @@ class BlogCommandsTest extends AppWebTestCase
 
         self::assertSame(0, $tester->execute([]));
         self::assertMatchesRegularExpression('/async\s+0/', $tester->getDisplay());
-    }
-
-    private function command(string $name): CommandTester
-    {
-        return new CommandTester((new Application(static::$kernel))->find($name));
     }
 }

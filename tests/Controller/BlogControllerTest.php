@@ -85,18 +85,18 @@ class BlogControllerTest extends AppWebTestCase
     }
 
     /** @dataProvider brokenComments */
-    public function testBrokenCommentIsNotStored(array $body, int $status): void
+    public function testBrokenCommentIsNotStored(array $body, string $given): void
     {
         $this->loginAsUser();
         $this->client->request('POST', '/post/'.$this->newPostId.'/comment', $body);
 
-        self::assertResponseStatusCodeSame($status);
+        $this->assertServerError('Comment::setContent(): Argument #1 ($content) must be of type string, '.$given.' given');
         self::assertSame(1, (int) $this->db()->fetchOne('SELECT COUNT(*) FROM comment'));
     }
 
     public static function brokenComments(): array
     {
-        return ['missing' => [[], 500], 'a list' => [['comment' => ['x']], 500]];
+        return ['missing' => [[], 'null'], 'a list' => [['comment' => ['x']], 'array']];
     }
 
     public function testCommentRefusesGet(): void
@@ -130,16 +130,16 @@ class BlogControllerTest extends AppWebTestCase
     }
 
     /** @dataProvider brokenSearches */
-    public function testBrokenSearchFails(string $url): void
+    public function testBrokenSearchFails(string $url, string $given): void
     {
         $this->client->request('GET', $url);
 
-        self::assertResponseStatusCodeSame(500);
+        $this->assertServerError('PostRepository::search(): Argument #1 ($query) must be of type string, '.$given.' given');
     }
 
     public static function brokenSearches(): array
     {
-        return ['missing' => ['/search'], 'a list' => ['/search?s[]=x']];
+        return ['missing' => ['/search', 'null'], 'a list' => ['/search?s[]=x', 'array']];
     }
 
     public function testLegalPages(): void

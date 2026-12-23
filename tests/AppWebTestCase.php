@@ -9,8 +9,10 @@ use App\Services\UserPref;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Starts every test with an empty database that holds two users and two posts.
@@ -94,6 +96,17 @@ abstract class AppWebTestCase extends WebTestCase
     protected function db(): Connection
     {
         return static::getContainer()->get(Connection::class);
+    }
+
+    protected function assertServerError(string $message): void
+    {
+        self::assertResponseStatusCodeSame(500);
+        self::assertStringContainsString($message, rawurldecode((string) $this->client->getResponse()->headers->get('X-Debug-Exception')));
+    }
+
+    protected function command(string $name): CommandTester
+    {
+        return new CommandTester((new Application(static::$kernel))->find($name));
     }
 
     protected function assertFlash(string $type, string $message): void
