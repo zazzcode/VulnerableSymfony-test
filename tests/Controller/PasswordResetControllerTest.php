@@ -80,6 +80,30 @@ class PasswordResetControllerTest extends AppWebTestCase
         self::assertNull($this->db()->fetchOne('SELECT reset FROM user WHERE id = ?', [$this->userId]));
     }
 
+    public function testNothingIsSentWhenOneOfSeveralAddressesIsBroken(): void
+    {
+        $this->client->request('POST', '/reset', ['email' => ['reader@example.com', 'a@b@example.com']]);
+
+        self::assertResponseRedirects('/reset');
+        self::assertSame(0, (int) $this->db()->fetchOne('SELECT COUNT(*) FROM messenger_messages'));
+        self::assertNull($this->db()->fetchOne('SELECT reset FROM user WHERE id = ?', [$this->userId]));
+    }
+
+    /** A wrong setting must not look like a mistake of the visitor. */
+    public function testBrokenSenderSettingIsAnError(): void
+    {
+        $before = [$_ENV['MAILER_SENDER'], $_SERVER['MAILER_SENDER'] ?? null];
+        $_ENV['MAILER_SENDER'] = $_SERVER['MAILER_SENDER'] = 'user-at-example.com';
+        try {
+            $this->client->request('POST', '/reset', ['email' => ['reader@example.com']]);
+        } finally {
+            [$_ENV['MAILER_SENDER'], $_SERVER['MAILER_SENDER']] = $before;
+        }
+
+        self::assertResponseStatusCodeSame(500);
+        self::assertStringContainsString('user-at-example.com', rawurldecode((string) $this->client->getResponse()->headers->get('X-Debug-Exception')));
+    }
+
     public function testWrongTokenIsRefused(): void
     {
         $this->client->request('POST', '/reset/reader@example.com/wrong', ['password' => 'changed', 'confirmPassword' => 'changed']);
