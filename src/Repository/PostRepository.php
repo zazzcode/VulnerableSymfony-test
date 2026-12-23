@@ -56,9 +56,6 @@ class PostRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    /**
-     * #VULNERABILITY: Intended vulnerable request (SQL Injection)
-     */
     public function search(string $query): array|false
     {
         $rawSql = "SELECT * FROM post WHERE content LIKE '%" . $query . "%' OR title LIKE '%" . $query . "%' ORDER BY date DESC";

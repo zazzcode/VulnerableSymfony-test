@@ -12,9 +12,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class LoginController extends AbstractController
 {
-    /**
-     * #VULNERABILITY: Intended vulnerable request (SQL Injection)
-     */
     #[Route('/login', name: 'app_login', methods: ['GET', 'POST'])]
     public function index(Request $request, UserRepository $repository, Security $security): Response
     {
@@ -52,9 +49,6 @@ class LoginController extends AbstractController
         // controller can be blank: it will never be called!
     }
 
-    /**
-     * #VULNERABILITY: User enumeration
-     */
     #[Route('/register', name: 'app_register', methods: ['GET', 'POST'])]
     public function register(Request $request, UserRepository $userRepository): Response
     {

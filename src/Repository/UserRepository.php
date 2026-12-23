@@ -65,9 +65,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->save($user, true);
     }
 
-    /**
-     * #VULNERABILITY: Intended vulnerable request (SQL Injection)
-     */
     public function getUserLogin(string $email, string $password): false|array
     {
         $hashedPassword = md5($password);

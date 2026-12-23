@@ -50,9 +50,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $reset = null;
 
-    /**
-     * #VULNERABILITY: Intended vulnerable request (Mass Assignment)
-     */
     public function fromArray(array $data): void
     {
         foreach ($data as $key => $value) {

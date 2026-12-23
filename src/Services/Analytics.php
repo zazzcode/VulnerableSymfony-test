@@ -13,9 +13,6 @@ class Analytics
     {
     }
 
-    /**
-     * #VULNERABILITY: Intended vulnerable request (SSRF + RCE in the referer header)
-     */
     public function track(): void {
         if (!$this->trackingEnabled) {
             return;

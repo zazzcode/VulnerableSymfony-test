@@ -1,10 +1,9 @@
-# Intended Vulnerable Symfony
+# Symfony Blog
 
 > [!CAUTION]
-> This application is intended to be vulnerable. Do not deploy it in a public environment.
+> Do not deploy this application in a public environment.
 
-This project is a vulnerable Symfony application intended to be used for security training purposes. The list of 
-vulnerabilities is available below in the [List of vulnerabilities](#list-of-vulnerabilities) section.
+This project is a Symfony blog application.
 
 ![Screensho](resources/screenshot.png)
 
@@ -107,9 +106,9 @@ php bin/console messenger:consume async
 > [!WARNING]  
 > This feature is not set up in the docker image, so if you want to test it, you will need to run the project manually.
 
-### Privilege escalation
+### Cron job
 
-The privilege escalation through the cron job is set up in the Docker image. If you want to enable it in your local
+The cron job is set up in the Docker image. If you want to enable it in your local
 environment, you will need to set up the cron job manually. You can do this by adding the following line to your 
 `/etc/crontab` file:
 
@@ -122,33 +121,6 @@ Then make sure the `bin/console` file is owned by `www-data` (but the script its
 ```bash
 chown www-data:www-data bin/console
 ```
-
-## List of vulnerabilities
-
-You can find below the list of vulnerabilities available in the application. The source code is also documented to allow
-you to understand how the vulnerabilities are implemented.
-
-- Server Side Request Forgery and Remote Code Execution in the referer header on `/` and `/post/{post}`
-- Stored XSS on comment parameter on `/post/{post}/comment`
-- Reflected XSS and SQL Injection on search parameter on `/search`
-- Local File Inclusion on `p` parameter on `legal/content`
-- SQL Injection on `email` parameter on `/login`
-- User enumeration on `/register`
-- Missing right control on `/user/role/{user}`
-- Missing right control on `/user/delete/{user}`
-- Missing right control on `/user/password/{user}`
-- Missing right control leading to privilege escalation on `/user/email/{user}`
-- File Upload - No extension check on `/user/avatar/{user}`
-- Server Side Request Forgery on the `url` parameter on `/user/avatar/url/{user}`
-- Missing right control on `/user/avatar/delete/{user}`
-- Command injection on the extension of the uploaded file on `/user/avatar/resize/{user}`
-- Server Side Template Injection on `/user/about`
-- Sensitive endpoint intended to be used through SSRF on `/local`
-- Technical information disclosure on `/info.php`
-- Directory listing if using the option `Options +Indexes` on the vhost configuration
-- Mass assignment on `/user/edit/` leading to privilege escalation
-- Mass assignment on `/reset` leading to account takeover (needs mail configuration to be set up)
-- Privilege escalation through a cron job
 
 ## Credits
 
