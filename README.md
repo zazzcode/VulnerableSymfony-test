@@ -86,6 +86,16 @@ Or:
 php -S 0.0.0.0:8000 -t public
 ```
 
+### Run the tests
+
+The tests need a MySQL database of their own. Set `DATABASE_URL` in `.env.test.local`; the name of the database gets the
+suffix `_test`. Every test drops and creates all tables in that database again.
+
+```bash
+APP_ENV=test php bin/console doctrine:database:create --if-not-exists
+php bin/phpunit
+```
+
 ### Emails
 
 If you want to try the password reset feature, you will need to configure the email sending. You need to uncomment 
