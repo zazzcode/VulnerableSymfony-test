@@ -8,6 +8,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeException;
 use Symfony\Component\Routing\Attribute\Route;
 
 class PasswordResetController extends AbstractController
@@ -31,6 +33,16 @@ class PasswordResetController extends AbstractController
             $user = $userRepository->findBy(['email' => $email[0]]);
             if (!$user) {
                 $this->addFlash('error', 'Email not found');
+                return $this->redirectToRoute('app_reset');
+            }
+
+            // Only the recipients: a malformed sender in the configuration must still fail.
+            try {
+                foreach ($email as $address) {
+                    Address::create($address);
+                }
+            } catch (MimeException) {
+                $this->addFlash('error', 'Email is not valid');
                 return $this->redirectToRoute('app_reset');
             }
 
