@@ -67,6 +67,10 @@ nano .env.local
 
 #### Run the following commands
 
+**Existing database:** `doctrine:schema:update --force` deletes every table in the database that does not belong to this
+application. Back the database up and run `php bin/console doctrine:schema:update --dump-sql` first. It only shows the
+changes. Stop if it lists a `DROP TABLE` for a table you need.
+
 ```bash
 composer install
 php bin/console doctrine:database:create # May be optional if the database already exists
