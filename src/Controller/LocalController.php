@@ -11,9 +11,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * #VULNERABILITY: Controller in place to be called through SSRF vulnerabilities
- */
 #[Route('/local', name: 'app_local_')]
 class LocalController extends AbstractController
 {

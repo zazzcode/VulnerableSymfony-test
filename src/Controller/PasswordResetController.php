@@ -12,9 +12,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class PasswordResetController extends AbstractController
 {
-    /**
-     * #VULNERABILITY: Intended vulnerable request (Mass Assignment)
-     */
     #[Route('/reset', name: 'app_reset')]
     public function index(
         Request $request,
@@ -47,9 +44,6 @@ class PasswordResetController extends AbstractController
         ]);
     }
 
-    /**
-     * #VULNERABILITY: Intended vulnerable request (Mass Assignment)
-     */
     #[Route('/reset/{email}/{token}', name: 'app_reset_password')]
     public function resetPassword(
         Request $request,

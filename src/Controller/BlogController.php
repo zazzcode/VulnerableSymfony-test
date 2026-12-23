@@ -14,9 +14,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class BlogController extends AbstractController
 {
-    /**
-     * #VULNERABILITY: Intended vulnerable request (SSRF + RCE in the referer header through the track method of the Analytics service)
-     */
     #[Route('/', name: 'app_blog')]
     public function index(PostRepository $postRepository, Analytics $analytics): Response
     {
@@ -26,9 +23,6 @@ class BlogController extends AbstractController
         ]);
     }
 
-    /**
-     * #VULNERABILITY: Intended vulnerable request (SSRF + RCE in the referer header through the track method of the Analytics service)
-     */
     #[Route('/post/{post}', name: 'app_blog_post')]
     public function post(Post $post, CommentRepository $commentRepository, Analytics $analytics): Response
     {
@@ -39,9 +33,6 @@ class BlogController extends AbstractController
         ]);
     }
 
-    /**
-     * #VULNERABILITY: Intended vulnerable request (Stored XSS on comment parameter)
-     */
     #[Route('/post/{post}/comment', name: 'app_blog_post_comment', methods: ['POST'])]
     public function comment(Post $post, Request $request, CommentRepository $commentRepository): Response
     {
@@ -60,10 +51,6 @@ class BlogController extends AbstractController
         return $this->redirectToRoute('app_blog_post', ['post' => $post->getId()]);
     }
 
-    /**
-     * #VULNERABILITY: Intended vulnerable request (Reflected XSS on search parameter)
-     * #VULNERABILITY: Intended vulnerable request (SQL Injection on search parameter)
-     */
     #[Route('/search', name: 'app_blog_post_search', methods: ['GET'])]
     public function search(Request $request, PostRepository $postRepository): Response
     {
@@ -82,9 +69,6 @@ class BlogController extends AbstractController
         return $this->render('blog/legal.html.twig');
     }
 
-    /**
-     * #VULNERABILITY: Intended vulnerable request (File Inclusion)
-     */
     #[Route('/legal/content', name: 'app_legal_content', methods: ['GET'])]
     public function legalContent(Request $request): Response
     {

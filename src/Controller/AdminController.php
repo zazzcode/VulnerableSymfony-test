@@ -22,9 +22,6 @@ class AdminController extends AbstractController
         ]);
     }
 
-    /**
-     * #VULNERABILITY: Intended vulnerable request (Missing right control)
-     */
     #[Route('/user/role/{user}', name: 'app_admin_role', methods: ['POST'])]
     public function changeRole(Request $request, UserRepository $userRepository, User $user): Response
     {
